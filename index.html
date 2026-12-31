@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year Mansi ❤️</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap');
+
+    :root {
+      --bg: linear-gradient(135deg, #2b0a1d 0%, #591233 45%, #8a1c4a 100%);
+      --card-bg: rgba(255, 225, 236, 0.12);
+      --wide-bg: rgba(30, 6, 20, 0.78);
+      --accent: #ff4d88;
+      --accent-soft: #ff85b3;
+      --gold: #ffd700;
+      --text: #fff;
+      --sub-text: #ffd1e3;
+    }
+
+    body.day-mode {
+      --bg: linear-gradient(135deg, #ffd6e7 0%, #ffb3d1 45%, #ff8cb8 100%);
+      --card-bg: rgba(255, 255, 255, 0.65);
+      --wide-bg: rgba(255, 240, 246, 0.85);
+      --text: #4a0e29;
+      --sub-text: #7a1c46;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      transition: background 0.5s ease, color 0.4s ease;
+    }
+
+    /* Animated Welcome Loader */
+    #loaderScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #2b0a1d, #8a1c4a);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      transition: opacity 0.5s ease;
+    }
+    #loaderScreen.hide { opacity: 0; pointer-events: none; }
+    .loader-heart { font-size: 64px; animation: heartbeat 0.9s infinite; }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.22); }
+      40% { transform: scale(1.05); }
+      60% { transform: scale(1.28); }
+    }
+    .loader-bar-wrap {
+      width: 220px; height: 8px; background: rgba(255,255,255,0.2);
+      border-radius: 99px; overflow: hidden; margin-top: 14px;
+    }
+    .loader-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ff85b3, #ffd700);
+      transition: width 0.08s linear;
+    }
+
+    /* Canvases */
+    #fxCanvas, #starCanvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+    #starCanvas { z-index: 0; }
+
+    /* Floating Background Hearts */
+    .floating-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .float-item {
+      position: absolute; bottom: -40px; opacity: 0.7;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      100% { transform: translateY(-110vh) scale(1.2) rotate(360deg); opacity: 0; }
+    }
+
+    .petal {
+      position: fixed; top: -30px; pointer-events: none; z-index: 2;
+      animation: fallDown linear forwards;
+    }
+    @keyframes fallDown {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0.3; }
+    }
+
+    /* Sky Lantern */
+    .lantern {
+      position: fixed; bottom: -60px; font-size: 46px; z-index: 50;
+      pointer-events: none; filter: drop-shadow(0 0 18px #ffd700);
+      animation: riseLantern 5.5s ease-in forwards;
+    }
+    @keyframes riseLantern {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-120vh) scale(1.3); opacity: 0; }
+    }
+
+    /* Top Bar Controls */
+    .top-controls {
+      position: fixed; top: 14px; right: 14px; left: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 120; pointer-events: none;
+    }
+    .top-controls button { pointer-events: auto; }
+    .pill-btn {
+      background: rgba(255, 182, 193, 0.28);
+      border: 1px solid rgba(255, 182, 193, 0.7);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: 0 0 14px rgba(255, 105, 180, 0.45);
+      transition: transform 0.2s;
+    }
+    body.day-mode .pill-btn { color: #591233; background: rgba(255,255,255,0.75); }
+    .pill-btn:hover { transform: scale(1.06); }
+
+    /* Equalizer Bars */
+    .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .eq span {
+      width: 3px; height: 4px; background: #ffd700; border-radius: 2px;
+      animation: eqDance 0.6s infinite alternate;
+    }
+    .eq span:nth-child(2) { animation-delay: 0.2s; }
+    .eq span:nth-child(3) { animation-delay: 0.4s; }
+    .eq.paused span { animation: none; height: 3px; }
+    @keyframes eqDance { to { height: 12px; } }
+
+    /* Pages */
+    .page {
+      display: none; position: relative; z-index: 10;
+      width: 92%; max-width: 520px; text-align: center;
+      padding: 30px 22px; border-radius: 26px;
+      background: var(--card-bg);
+      border: 1.5px solid rgba(255, 192, 203, 0.5);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 35px rgba(255, 105, 180, 0.35);
+      animation: fadeZoomIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      margin: 68px auto 30px;
+    }
+    .page.active { display: block; }
+    .page.wide { max-width: 1020px; background: var(--wide-bg); }
+    @keyframes fadeZoomIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(18px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Lock Screen */
+    #lockPage {
+      background: linear-gradient(145deg, rgba(255, 192, 214, 0.3), rgba(255, 105, 180, 0.24));
+      border: 2px solid rgba(255, 182, 206, 0.85);
+      box-shadow: 0 0 42px rgba(255, 105, 180, 0.55);
+    }
+    .lock-icon { font-size: 52px; margin-bottom: 10px; animation: heartbeat 1.4s infinite; }
+    .lock-title {
+      font-family: 'Great Vibes', cursive; font-size: 2.7rem;
+      color: var(--text); text-shadow: 0 0 15px rgba(255, 105, 180, 0.9);
+    }
+    .lock-sub { font-size: 0.95rem; color: var(--sub-text); margin: 8px 0 18px; }
+    .pass-input {
+      width: 100%; max-width: 260px; padding: 12px 16px; font-size: 1.3rem;
+      letter-spacing: 5px; text-align: center; border-radius: 16px;
+      border: 2px solid #ffb3d1; background: rgba(255, 255, 255, 0.2);
+      color: var(--text); outline: none; margin-bottom: 12px;
+    }
+    .hint {
+      font-size: 0.85rem; color: var(--text);
+      background: rgba(255, 20, 147, 0.28); display: inline-block;
+      padding: 5px 14px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .shake { animation: shakeAnim 0.4s ease; }
+    @keyframes shakeAnim {
+      0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block; padding: 11px 22px; border-radius: 999px; border: none;
+      background: linear-gradient(90deg, #ff4d88, #ff85b3); color: #fff;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 77, 136, 0.5);
+      transition: transform 0.2s, box-shadow 0.2s; margin: 6px;
+    }
+    .btn:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 8px 24px rgba(255, 77, 136, 0.78); }
+    .btn-gold { background: linear-gradient(90deg, #d4a017, #ffd700); color: #3a0c21; }
+
+    /* Quiz Progress Bar */
+    .q-bar-wrap {
+      width: 100%; height: 10px; background: rgba(255,255,255,0.2);
+      border-radius: 99px; overflow: hidden; margin-bottom: 14px;
+    }
+    .q-bar-fill {
+      height: 100%; width: 16%;
+      background: linear-gradient(90deg, #ff4d88, #ffd700);
+      transition: width 0.4s ease;
+    }
+    .q-progress { font-size: 0.8rem; letter-spacing: 1px; color: var(--sub-text); margin-bottom: 10px; text-transform: uppercase; }
+    .q-text { font-size: 1.2rem; font-weight: 600; line-height: 1.5; margin-bottom: 20px; }
+    .options-grid { display: flex; flex-direction: column; gap: 12px; }
+    .opt-btn {
+      width: 100%; padding: 13px 16px; border-radius: 16px;
+      border: 1.5px solid rgba(255, 192, 203, 0.55); background: rgba(255, 255, 255, 0.16);
+      color: var(--text); font-size: 0.96rem; font-weight: 500; cursor: pointer; transition: all 0.25s;
+    }
+    .opt-btn:hover {
+      background: linear-gradient(90deg, rgba(255,77,136,0.9), rgba(255,133,179,0.9));
+      color: #fff; transform: translateY(-2px);
+    }
+
+    /* Countdown */
+    .countdown-box {
+      display: inline-flex; gap: 12px; background: rgba(255,182,206,0.16);
+      border: 1px solid rgba(255,215,0,0.45); padding: 10px 18px;
+      border-radius: 18px; margin-bottom: 16px; flex-wrap: wrap; justify-content: center;
+    }
+    .cd-item { min-width: 56px; }
+    .cd-num { font-size: 1.35rem; font-weight: 700; color: var(--gold); }
+    .cd-lbl { font-size: 0.68rem; color: var(--sub-text); text-transform: uppercase; }
+
+    /* Banner */
+    .ny-banner {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.8rem, 7vw, 4.6rem);
+      background: linear-gradient(90deg, #ffd700, #ff85b3, #ffffff, #ffd700);
+      background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shine 3s linear infinite; margin-bottom: 8px;
+    }
+    @keyframes shine { to { background-position: 200% center; } }
+    .ny-sub { font-size: 1rem; color: var(--sub-text); margin-bottom: 18px; }
+
+    .section-title {
+      font-family: 'Great Vibes', cursive; font-size: 2.3rem;
+      color: var(--sub-text); margin: 32px 0 12px;
+      text-shadow: 0 0 12px rgba(255,105,180,0.5);
+    }
+
+    /* Auto Quote & Shayari Strip */
+    .quote-strip {
+      background: rgba(255,105,180,0.16); border: 1px solid rgba(255,192,203,0.45);
+      border-radius: 16px; padding: 14px 18px; margin: 16px auto;
+      font-style: italic; font-size: 0.96rem; min-height: 54px;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Flip Cards + Zoom Button */
+    .flip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .flip-card { background: transparent; aspect-ratio: 3 / 4; perspective: 1000px; cursor: pointer; position: relative; }
+    .zoom-icon {
+      position: absolute; top: 10px; right: 10px; z-index: 15;
+      background: rgba(0,0,0,0.55); color: #fff; border: none;
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 14px;
+    }
+    .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.7s; transform-style: preserve-3d; }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35), 0 0 16px rgba(255,105,180,0.4);
+    }
+    .flip-front { background: #fff; padding: 7px 7px 26px; }
+    .flip-front img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; background: #3d1227; }
+    .flip-hint { position: absolute; bottom: 4px; left: 0; right: 0; font-size: 0.72rem; color: #8a1c4a; font-weight: 600; }
+    .flip-back {
+      background: linear-gradient(145deg, #ff4d88, #8a1c4a); transform: rotateY(180deg);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 18px; border: 2px solid #ffd1e3; color: #fff;
+    }
+
+    /* 4 Videos (9:16) */
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .video-card {
+      background: rgba(255,192,203,0.14); border: 2px solid rgba(255,182,206,0.65);
+      border-radius: 20px; padding: 8px; box-shadow: 0 0 22px rgba(255,105,180,0.4);
+    }
+    .video-card video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 14px; background: #000; display: block; }
+
+    /* Interactive Cards Row */
+    .fun-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin: 18px 0;
+    }
+    .mini-box {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,192,203,0.45);
+      border-radius: 18px; padding: 16px;
+    }
+    .meter-bar { width: 100%; height: 12px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; margin: 10px 0; }
+    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff4d88, #ffd700); transition: width 1.6s ease; }
+
+    /* Scratch Card */
+    .scratch-wrap {
+      position: relative; width: 100%; max-width: 320px; height: 110px;
+      margin: 14px auto; border-radius: 16px; overflow: hidden;
+      border: 2px solid #ffd700; box-shadow: 0 0 18px rgba(255,215,0,0.35);
+    }
+    .scratch-secret {
+      position: absolute; inset: 0; background: linear-gradient(135deg, #591233, #8a1c4a);
+      display: flex; align-items: center; justify-content: center;
+      padding: 12px; font-size: 0.95rem; font-weight: 600; color: #ffd700;
+    }
+    #scratchCanvas { position: absolute; inset: 0; cursor: pointer; touch-action: none; }
+
+    /* Bucket List */
+    .bucket-list { max-width: 420px; margin: 12px auto; text-align: left; }
+    .bucket-item {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,192,203,0.4);
+      padding: 10px 14px; border-radius: 12px; margin-bottom: 8px;
+      cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 0.94rem;
+    }
+    .bucket-item.done { text-decoration: line-through; opacity: 0.72; background: rgba(76, 175, 80, 0.25); }
+
+    /* Open When Envelopes */
+    .env-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 14px 0; }
+    .env-card {
+      background: linear-gradient(145deg, rgba(255,77,136,0.4), rgba(255,182,206,0.2));
+      border: 1.5px solid #ffd1e3; border-radius: 16px; padding: 14px 16px;
+      min-width: 190px; cursor: pointer; transition: transform 0.2s;
+    }
+    .env-card:hover { transform: translateY(-4px) scale(1.03); }
+
+    /* Gift Box & Love Note */
+    .gift-wrapper { margin: 14px auto; cursor: pointer; display: inline-block; }
+    .gift-box { font-size: 72px; animation: bounceGift 1.6s infinite; }
+    @keyframes bounceGift { 0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)} }
+    .love-note {
+      display: none; background: linear-gradient(145deg, rgba(255,182,206,0.28), rgba(255,255,255,0.16));
+      border: 1.5px solid rgba(255,215,0,0.5); border-radius: 22px; padding: 24px 20px;
+      line-height: 1.85; font-size: 0.98rem; white-space: pre-wrap; margin-top: 12px; text-align: left;
+    }
+    .love-note.open { display: block; animation: fadeZoomIn 0.6s ease; }
+
+    /* VIP Ticket */
+    .vip-ticket {
+      background: linear-gradient(135deg, #2b0a1d, #6b143b);
+      border: 2px dashed #ffd700; border-radius: 20px; padding: 22px;
+      max-width: 460px; margin: 22px auto;
+      box-shadow: 0 0 28px rgba(255,215,0,0.35); color: #fff;
+    }
+    .vip-ticket h3 { color: #ffd700; font-size: 1.2rem; letter-spacing: 2px; margin-bottom: 6px; }
+    .vip-ticket .vip-name { font-family: 'Great Vibes', cursive; font-size: 2.3rem; color: #ffb3d1; }
+
+    /* Modals */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15,2,10,0.82);
+      backdrop-filter: blur(6px); z-index: 300; justify-content: center; align-items: center; padding: 18px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-card {
+      background: linear-gradient(145deg, #591233, #8a1c4a); border: 2px solid #ffd700;
+      border-radius: 24px; padding: 26px 22px; max-width: 440px; text-align: center;
+      color: #fff; animation: fadeZoomIn 0.35s ease;
+    }
+    .modal-card h3 { font-family: 'Great Vibes', cursive; font-size: 2.2rem; color: #ffd700; margin-bottom: 10px; }
+    .modal-img { max-width: 90vw; max-height: 82vh; border-radius: 16px; border: 3px solid #ffd700; }
+
+    /* Trail / Pop */
+    .trail-dot {
+      position: fixed; width: 8px; height: 8px; border-radius: 50%;
+      background: radial-gradient(#ffd700, #ff4d88); pointer-events: none; z-index: 999;
+      animation: fadeTrail 0.6s linear forwards;
+    }
+    @keyframes fadeTrail { to { transform: scale(0); opacity: 0; } }
+    .click-heart {
+      position: fixed; pointer-events: none; font-size: 22px; z-index: 999;
+      animation: popHeart 0.9s ease forwards;
+    }
+    @keyframes popHeart { 0%{transform:translate(-50%,-50%) scale(0.5);opacity:1} 100%{transform:translate(-50%,-150%) scale(1.6);opacity:0} }
+  </style>
+</head>
+<body class="day-mode">
+
+  <!-- 14. Animated Welcome Loader -->
+  <div id="loaderScreen">
+    <div class="loader-heart">💖</div>
+    <p style="margin-top:10px; font-size:1rem;">Loading Mansi's New Year Surprise...</p>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loaderBar"></div></div>
+    <p id="loaderPct" style="margin-top:6px; font-size:0.85rem; color:#ffd700;">0%</p>
+  </div>
+
+  <!-- Background Layers -->
+  <canvas id="starCanvas"></canvas>
+  <div class="floating-bg" id="floatingBg"></div>
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Top Controls: Day/Night Mood & Music Visualizer -->
+  <div class="top-controls">
+    <button class="pill-btn" onclick="toggleTheme()" id="themeBtn">🌙 Night Mode</button>
+    <button class="pill-btn" onclick="toggleMusic()" id="musicBtn">
+      <span class="eq" id="eqBars"><span></span><span></span><span></span></span>
+      <span id="musicText">Music On</span>
+    </button>
+  </div>
+
+  <audio id="bgMusic" src="S.mp3" loop preload="auto"></audio>
+
+  <!-- PAGE 0: PINK PASSWORD LOCK SCREEN -->
+  <div class="page active" id="lockPage">
+    <div class="lock-icon">💖</div>
+    <h1 class="lock-title">Special For Mansi</h1>
+    <p class="lock-sub">Naye saal ka ek pyaara sa surprise tumhara intezaar kar raha hai ✨</p>
+    <input type="password" id="passInput" class="pass-input" maxlength="8" placeholder="DDMMYYYY" inputmode="numeric" />
+    <br />
+    <div class="hint">Hint: Password hai 15112009 💗</div>
+    <br />
+    <button class="btn" onclick="checkPassword()">Unlock Surprise 🔓</button>
+    <p id="errMsg" style="color:#ff99aa; font-size:0.85rem; margin-top:10px; min-height:20px;"></p>
+  </div>
+
+  <!-- QUIZ PAGE WITH PROGRESS BAR -->
+  <div class="page" id="quizPage">
+    <div class="q-bar-wrap"><div class="q-bar-fill" id="qBarFill"></div></div>
+    <div class="q-progress" id="qProgress">Question 1 of 6</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options-grid" id="qOptions"></div>
+  </div>
+
+  <!-- FINAL CELEBRATION PAGE -->
+  <div class="page wide" id="finalPage">
+    <!-- Live 2027 Countdown -->
+    <div class="countdown-box" id="countdownBox">
+      <div class="cd-item"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">Days</div></div>
+      <div class="cd-item"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">Hrs</div></div>
+      <div class="cd-item"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">Min</div></div>
+      <div class="cd-item"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">Sec</div></div>
+    </div>
+
+    <div class="ny-banner">Happy New Year Mansi ❤️</div>
+    <p class="ny-sub">Tum mere cute sa baccha hoo mera babyyy</p>
+
+    <!-- Action Buttons: Wish Lantern & Starry Constellation -->
+    <div>
+      <button class="btn btn-gold" onclick="releaseLantern()">Release a Wish Lantern 🏮</button>
+      <button class="btn" onclick="drawStarHeart()">Show "MANSI" in Stars ✨</button>
+    </div>
+
+    <!-- Auto-Changing Quote Strip -->
+    <div class="quote-strip" id="quoteStrip">tum mera sab kuch ho babyyy🥹❤️🤌</div>
+
+    <!-- 4 Flip Cards Photos with Zoom Lightbox -->
+    <h2 class="section-title">Tap Photos To Flip 📸</h2>
+    <div class="flip-grid">
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <button class="zoom-icon" onclick="event.stopPropagation(); zoomPhoto('P1.JPG')">🔍</button>
+        <div class="flip-inner">
+          <div class="flip-front"><img src="P1.JPG" alt="Memory 1" /><div class="flip-hint">Tap to read ❤️</div></div>
+          <div class="flip-back"><p>Hamesha aise hi muskurati rehna, kyunki tumhari smile mera poora din bana deti hai 💖</p></div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <button class="zoom-icon" onclick="event.stopPropagation(); zoomPhoto('P2.JPG')">🔍</button>
+        <div class="flip-inner">
+          <div class="flip-front"><img src="P2.JPG" alt="Memory 2" /><div class="flip-hint">Tap to read ✨</div></div>
+          <div class="flip-back"><p>Meri sabse pyaari khushi aur meri life ka sabse khoobsurat hissa ho tum ✨</p></div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <button class="zoom-icon" onclick="event.stopPropagation(); zoomPhoto('P3.JPG')">🔍</button>
+        <div class="flip-inner">
+          <div class="flip-front"><img src="P3.JPG" alt="Memory 3" /><div class="flip-hint">Tap to read 💕</div></div>
+          <div class="flip-back"><p>Har pal khaas lagta hai jab tum saath hoti ho, 2027 mein aur bhi yaadein banani hain 💕</p></div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <button class="zoom-icon" onclick="event.stopPropagation(); zoomPhoto('P4.JPG')">🔍</button>
+        <div class="flip-inner">
+          <div class="flip-front"><img src="P4.JPG" alt="Memory 4" /><div class="flip-hint">Tap to read 🌸</div></div>
+          <div class="flip-back"><p>Forever my favourite person, today, tomorrow, and every New Year ahead 🥰❤️</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Videos Section (9:16 Auto-Pause Music) -->
+    <h2 class="section-title">Special Videos For You 🎬</h2>
+    <div class="video-grid">
+      <div class="video-card"><video src="V1.MOV" controls playsinline class="special-vid"></video></div>
+      <div class="video-card"><video src="V2.MOV" controls playsinline class="special-vid"></video></div>
+      <div class="video-card"><video src="V3.MP4" controls playsinline class="special-vid"></video></div>
+      <div class="video-card"><video src="V4.MOV" controls playsinline class="special-vid"></video></div>
+    </div>
+
+    <!-- Auto-Sliding Mini Shayari Banner -->
+    <div class="quote-strip" id="shayariStrip">🌙 "Saal badalta hai, mausam badalta hai... bas mere dil mein tumhara naam nahi badalta."</div>
+
+    <!-- Interactive Fun Row: Love Meter, Candle Wish, Compliment Jar -->
+    <div class="fun-row">
+      <div class="mini-box">
+        <h4>💓 Love Meter</h4>
+        <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+        <p id="meterText" style="font-size:0.85rem; margin-bottom:8px;">Check how much I love you</p>
+        <button class="btn" style="padding:7px 14px; font-size:0.82rem;" onclick="runLoveMeter()">Calculate ❤️</button>
+      </div>
+
+      <div class="mini-box">
+        <h4>🕯️ Blow The Candle</h4>
+        <div id="candleEmoji" style="font-size:40px; cursor:pointer; margin:6px 0;" onclick="blowCandle()">🕯️</div>
+        <p id="candleText" style="font-size:0.82rem;">Tap candle to make a 2027 wish</p>
+      </div>
+
+      <div class="mini-box">
+        <h4>🫙 Compliment Jar</h4>
+        <div style="font-size:40px; cursor:pointer; margin:6px 0;" onclick="openJar()">🫙</div>
+        <p style="font-size:0.82rem;">Tap for a cute random compliment</p>
+      </div>
+    </div>
+
+    <!-- Scratch Card Secret Message -->
+    <h2 class="section-title">Scratch To Reveal Secret 🎁</h2>
+    <div class="scratch-wrap">
+      <div class="scratch-secret">Tum mera cuteee sa pyaraa saaa accha sa bacvaaa hooo🥹💗🫶✨</div>
+      <canvas id="scratchCanvas" width="320" height="110"></canvas>
+    </div>
+
+    <!-- 2027 Bucket List -->
+    <h2 class="section-title">Our 2027 Bucket List ✅</h2>
+    <div class="bucket-list">
+      <div class="bucket-item" onclick="this.classList.toggle('done')">🚗 Ek lambi romantic long drive saath mein</div>
+      <div class="bucket-item" onclick="this.classList.toggle('done')">🍦 Late night ice-cream & masti</div>
+      <div class="bucket-item" onclick="this.classList.toggle('done')">🌅 Ek khoobsurat sunset photo saath mein</div>
+      <div class="bucket-item" onclick="this.classList.toggle('done')">🎂 Tumhara agla birthday aur bhi special banana</div>
+    </div>
+
+    <!-- Virtual Hug & Kiss -->
+    <div style="margin: 22px 0;">
+      <button class="btn" onclick="blastEmoji('🤗', 'Sending you a giant warm Virtual Hug!')">Send Virtual Hug 🤗</button>
+      <button class="btn" onclick="blastEmoji('😘', 'Sending you a sweet Virtual Kiss!')">Send Virtual Kiss 😘</button>
+    </div>
+
+    <!-- Open When... 3 Mini Envelopes -->
+    <h2 class="section-title">Open When... Envelopes 💌</h2>
+    <div class="env-grid">
+      <div class="env-card" onclick="showPopup('When You Are Sad 🥺', 'Remember, tumhari har tension meri hai. Ek deep breath lo, aur mujhe call/message karo. Main hamesha tumhare saath hoon!')">📩 Open when you're sad</div>
+      <div class="env-card" onclick="showPopup('When You Miss Me 💗', 'Aankhein band karo aur ek smile do. Chahe dooriyan jitni bhi hon, main hamesha tumhare dil ke bilkul paas hoon.')">📩 Open when you miss me</div>
+      <div class="env-card" onclick="showPopup('When You Want To Smile 😊', 'Duniya ki sabse cute ladki abhi ye message padh rahi hai. Ab thoda muskura bhi do na!')">📩 Open when you want to smile</div>
+    </div>
+
+    <!-- Interactive Gift Box + Typewriter Love Note -->
+    <h2 class="section-title">A Little Note For You 💌</h2>
+    <div class="gift-wrapper" id="giftWrapper" onclick="openGiftNote()">
+      <div class="gift-box">🎁</div>
+      <div style="font-size:0.9rem; color:var(--text); font-weight:600;">Tap Gift Box to open your letter ✨</div>
+    </div>
+    <div class="love-note" id="loveNote"></div>
+
+    <!-- VIP Love Pass Ticket -->
+    <div class="vip-ticket">
+      <h3>★ OFFICIAL VIP LOVE PASS ★</h3>
+      <div class="vip-name">Mansi</div>
+      <p style="font-size:0.88rem; color:#ffe2ee; margin-top:6px;">
+        Unlimited Hugs, Endless Smiles & Forever Love for 2027<br>
+        <strong>Valid: Forever ❤️</strong>
+      </p>
+    </div>
+
+    <!-- Secret Promise & Replay -->
+    <div style="margin-top: 18px;">
+      <button class="btn btn-gold" onclick="showPopup('My 2027 Promise 💍', 'Mansi, main promise karta hoon ki 2027 mein chahe din achha ho ya thoda mushkil, main hamesha tumhara saath dunga, tumhe hasane ki koshish karunga, aur har khushi tumhare saath celebrate karunga! ❤️')">Click for my 2027 Promise 💍</button>
+      <button class="btn" onclick="location.reload()">Replay Surprise 🔄</button>
+    </div>
+  </div>
+
+  <!-- General Modal Popup -->
+  <div class="modal-overlay" id="genModal" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="modal-card">
+      <h3 id="modalTitle">Message</h3>
+      <p id="modalBody" style="line-height:1.7; margin-bottom:16px;"></p>
+      <button class="btn" onclick="document.getElementById('genModal').classList.remove('show')">Aww, Close ❤️ </button>
+    </div>
+  </div>
+
+  <!-- Zoom Photo Lightbox -->
+  <div class="modal-overlay" id="zoomModal" onclick="this.classList.remove('show')">
+    <img id="zoomImg" class="modal-img" src="" alt="Zoomed Memory" />
+  </div>
+
+  <script>
+    /* 1. WELCOME LOADER (1.5s) */
+    let lp = 0;
+    const loaderInt = setInterval(() => {
+      lp += 5;
+      document.getElementById('loaderBar').style.width = lp + '%';
+      document.getElementById('loaderPct').textContent = lp + '%';
+      if (lp >= 100) {
+        clearInterval(loaderInt);
+        setTimeout(() => document.getElementById('loaderScreen').classList.add('hide'), 200);
+      }
+    }, 65);
+
+    /* 2. MUSIC AUTO-PLAY & VISUALIZER */
+    const bgMusic = document.getElementById('bgMusic');
+    const eqBars = document.getElementById('eqBars');
+    const musicText = document.getElementById('musicText');
+    let musicStarted = false;
+
+    function startMusic() {
+      if (!musicStarted) {
+        bgMusic.play().then(() => {
+          musicStarted = true; eqBars.classList.remove('paused'); musicText.textContent = 'Music On';
+        }).catch(() => {});
+      }
+    }
+    window.addEventListener('load', startMusic);
+    document.addEventListener('click', startMusic, { once: true });
+    document.addEventListener('touchstart', startMusic, { once: true });
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        bgMusic.play(); eqBars.classList.remove('paused'); musicText.textContent = 'Music On';
+      } else {
+        bgMusic.pause(); eqBars.classList.add('paused'); musicText.textContent = 'Music Off';
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('day-mode');
+      document.getElementById('themeBtn').textContent = document.body.classList.contains('day-mode') ? '🌙 Night Mode' : '☀️ Day Mode';
+    }
+
+    /* 3. FLOATING HEARTS & CURSOR TRAIL */
+    const floatingBg = document.getElementById('floatingBg');
+    const emojis = ['💖', '💗', '✨', '💕', '🌸', '💓'];
+    for (let i = 0; i < 22; i++) {
+      const s = document.createElement('span');
+      s.className = 'float-item';
+      s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.fontSize = (14 + Math.random() * 16) + 'px';
+      s.style.animationDuration = (7 + Math.random() * 8) + 's';
+      s.style.animationDelay = (Math.random() * 7) + 's';
+      floatingBg.appendChild(s);
+    }
+
+    document.addEventListener('pointermove', (e) => {
+      if (Math.random() > 0.35) return;
+      const dot = document.createElement('div');
+      dot.className = 'trail-dot';
+      dot.style.left = e.clientX + 'px';
+      dot.style.top = e.clientY + 'px';
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 600);
+    });
+
+    /* 4. PASSWORD LOCK */
+    const lockPage = document.getElementById('lockPage');
+    const passInput = document.getElementById('passInput');
+    passInput.addEventListener('keydown', (e) => { startMusic(); if (e.key === 'Enter') checkPassword(); });
+
+    function checkPassword() {
+      startMusic();
+      if (passInput.value.trim() === '15112009') {
+        lockPage.classList.remove('active');
+        showQuestion(0);
+        document.getElementById('quizPage').classList.add('active');
+      } else {
+        document.getElementById('errMsg').textContent = 'Arre! Galat code, hint dekho: 15112009 😘';
+        lockPage.classList.remove('shake'); void lockPage.offsetWidth; lockPage.classList.add('shake');
+        passInput.value = '';
+      }
+    }
+
+    /* 5. 6 UNIQUE HINGLISH QUESTIONS */
+    const questions = [
+      { q: "Naye saal ki sabse pehli subah tumhe kiski yaad aani chahiye? 🌅", options: ["Sabse pehle tumhari aur tumhari smile ki ❤️", "Chai ya coffee ke saath tumhare message ki ☕", "Seedha tumse ek pyaari si hug ki 🤗"] },
+      { q: "2026 mein tumhari sabse favourite cheez kya rahi? ✨", options: ["Humari dher saari baatein aur hasi-mazak 💬", "Har mushkil mein ek-doosre ka saath 🤝", "Wo cute pal jo main kabhi nahi bhool sakti 💖"] },
+      { q: "Agar 2027 ke liye koi ek wish mangni ho to kya mangogi? 🌠", options: ["Humara saath hamesha aisa hi bana rahe 💍", "Dher saari khushiyan aur ghoomna-phirna ✈️", "Tum hamesha mere hi kareeb raho 🥰"] },
+      { q: "Sach-sach batao, main tumhe kitna tang karta hoon? 😜", options: ["Bahut zyada, par achha bhi bahut lagta hai 😆", "Bilkul perfect quantity mein cuteness ke saath 💗", "Kam tang karte ho, aur kiya karo! 😏"] },
+      { q: "Is poore naye saal mein tumhari smile ki zimmedari kiski hai? 😊", options: ["Sirf aur sirf tumhari! ❤️", "Tumhare pyaare-pyaare surprises ki 🎁", "Tumhare messages aur pyaar ki 💕"] },
+      { q: "Last question: Kya tum apne New Year surprise ke liye ready ho? 🎆", options: ["Haan, dil zoron se dhadak raha hai! 💓", "Bilkul, jaldi dikhao ab 😍", "100% ready hoon! 🎉"] }
+    ];
+
+    let currentQ = 0;
+    function showQuestion(index) {
+      currentQ = index;
+      const item = questions[index];
+      document.getElementById('qProgress').textContent = `Question ${index + 1} of ${questions.length}`;
+      document.getElementById('qBarFill').style.width = ((index + 1) / questions.length * 100) + '%';
+      document.getElementById('qText').textContent = item.q;
+      const qOpt = document.getElementById('qOptions');
+      qOpt.innerHTML = '';
+      item.options.forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn'; b.textContent = opt;
+        b.onclick = () => {
+          if (currentQ + 1 < questions.length) {
+            const qp = document.getElementById('quizPage');
+            qp.classList.remove('active'); void qp.offsetWidth; showQuestion(currentQ + 1); qp.classList.add('active');
+          } else {
+            openFinalPage();
+          }
+        };
+        qOpt.appendChild(b);
+      });
+    }
+
+    /* 6. FINAL PAGE LAUNCH */
+    function openFinalPage() {
+      document.getElementById('quizPage').classList.remove('active');
+      document.getElementById('finalPage').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      startFireworks();
+      startPetals();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      initScratchCard();
+      startRotators();
+    }
+
+    function updateCountdown() {
+      const target = new Date('2027-01-01T00:00:00').getTime();
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        document.getElementById('countdownBox').innerHTML = '<div style="color:#ffd700;font-weight:700;">🎉 Welcome 2027! Celebration Time! 🎆</div>';
+        return;
+      }
+      document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      document.getElementById('cdSecs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+
+    function startPetals() {
+      const items = ['🌹', '🌸', '✨', '🎊', '💖'];
+      setInterval(() => {
+        const el = document.createElement('span'); el.className = 'petal';
+        el.textContent = items[Math.floor(Math.random() * items.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.fontSize = (16 + Math.random() * 12) + 'px';
+        el.style.animationDuration = (4 + Math.random() * 4) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 8000);
+      }, 460);
+    }
+
+    /* Auto-Pause Music For Videos */
+    const videos = document.querySelectorAll('.special-vid');
+    videos.forEach(vid => {
+      vid.addEventListener('play', () => {
+        videos.forEach(o => { if (o !== vid) o.pause(); });
+        bgMusic.pause(); eqBars.classList.add('paused'); musicText.textContent = 'Music Off';
+      });
+      const resumeCheck = () => {
+        if (!Array.from(videos).some(v => !v.paused && !v.ended)) {
+          bgMusic.play().catch(() => {}); eqBars.classList.remove('paused'); musicText.textContent = 'Music On';
+        }
+      };
+      vid.addEventListener('ended', resumeCheck);
+      vid.addEventListener('pause', resumeCheck);
+    });
+
+    /* 7. QUOTES, SHAYARI, LANTERN, JAR, LOVE METER, CANDLE */
+    const quotes = [
+      'tum mera sab kuch ho babyyy🥹❤️🤌',
+      'tumhre bina mai adhura hu💗✨',
+      'you are my today you are my yesterday you are my tomorrow you are my everything 😭💗'
+    ];
+    const shayaris = [
+      '🌙 "Saal badalta hai, mausam badalta hai... bas mere dil mein tumhara naam nahi badalta."',
+      '💫 "Naye saal ki sabse pehli duaa yahi hai, mere har kal mein bas tumhara saath rahe."',
+      '🌹 "Chahe bheed ho hazaron ki, meri nazrein hamesha sirf tumhe dhoondhti hain."'
+    ];
+    function startRotators() {
+      let qi = 0, si = 0;
+      setInterval(() => {
+        qi = (qi + 1) % quotes.length;
+        document.getElementById('quoteStrip').textContent = quotes[qi];
+      }, 4000);
+      setInterval(() => {
+        si = (si + 1) % shayaris.length;
+        document.getElementById('shayariStrip').textContent = shayaris[si];
+      }, 5000);
+    }
+
+    function releaseLantern() {
+      const l = document.createElement('div');
+      l.className = 'lantern'; l.textContent = '🏮';
+      l.style.left = (20 + Math.random() * 60) + 'vw';
+      document.body.appendChild(l);
+      setTimeout(() => l.remove(), 5500);
+      showPopup('Wish Lantern Released 🏮', 'Tum mere ho mere raho hamsha k liye 🥹');
+    }
+
+    function runLoveMeter() {
+      document.getElementById('meterFill').style.width = '100%';
+      document.getElementById('meterText').innerHTML = '<strong style="color:#ffd700;">∞% (Infinite!) ❤️</strong>';
+      blastEmoji('❤️', '');
+    }
+
+    function blowCandle() {
+      document.getElementById('candleEmoji').textContent = '💨';
+      document.getElementById('candleText').textContent = 'Wish saved for 2027! ✨';
+      showPopup('Wish Saved! 🕯️', 'Aankhein band karke jo wish mangi hai, wo zaroor poori hogi ✨');
+    }
+
+    const compliments = [
+      'Tumhari smile duniya ki sabse pyari cheez hai! 😊',
+      'Tumhare bina har celebration adhoora lagta hai 💖',
+      'Tum sabse caring aur sweetest insaan ho 🌸',
+      'Tumhari aawaz aur baatein mera stress gayab kar deti hain ✨'
+    ];
+    function openJar() {
+      const pick = compliments[Math.floor(Math.random() * compliments.length)];
+      showPopup('Compliment Jar 🫙', pick);
+    }
+
+    /* 8. SCRATCH CARD */
+    function initScratchCard() {
+      const c = document.getElementById('scratchCanvas');
+      const cx = c.getContext('2d');
+      cx.fillStyle = '#c0c0c0'; cx.fillRect(0, 0, c.width, c.height);
+      cx.fillStyle = '#591233'; cx.font = 'bold 16px Poppins';
+      cx.textAlign = 'center'; cx.fillText('Scratch Here With Finger ✨', c.width / 2, c.height / 2 + 6);
+      let scratching = false;
+      function scratch(e) {
+        if (!scratching) return;
+        const r = c.getBoundingClientRect();
+        const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+        const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+        cx.globalCompositeOperation = 'destination-out';
+        cx.beginPath(); cx.arc(x, y, 18, 0, Math.PI * 2); cx.fill();
+      }
+      c.addEventListener('pointerdown', () => scratching = true);
+      c.addEventListener('pointerup', () => scratching = false);
+      c.addEventListener('pointermove', scratch);
+      c.addEventListener('touchstart', () => scratching = true);
+      c.addEventListener('touchend', () => scratching = false);
+      c.addEventListener('touchmove', scratch);
+    }
+
+    /* 9. STARRY CONSTELLATION ("MANSI") */
+    const sCanvas = document.getElementById('starCanvas');
+    const sCtx = sCanvas.getContext('2d');
+    function drawStarHeart() {
+      sCanvas.width = window.innerWidth; sCanvas.height = window.innerHeight;
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+      sCtx.font = 'bold 64px Poppins';
+      sCtx.fillStyle = 'rgba(255, 215, 0, 0.25)';
+      sCtx.textAlign = 'center';
+      sCtx.fillText('★ M A N S I ★', sCanvas.width / 2, sCanvas.height * 0.2);
+      setTimeout(() => sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height), 4500);
+      showPopup('Written In The Stars ✨', 'jab jab mai chad dekhta hu pata nhi kyu tum dekhte ho mujhe 😭❤️🤌');
+    }
+
+    /* 10. HELPERS: MODALS, ZOOM, EMOJI BLAST, GIFT NOTE */
+    function showPopup(title, body) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').textContent = body;
+      document.getElementById('genModal').classList.add('show');
+    }
+    function zoomPhoto(src) {
+      document.getElementById('zoomImg').src = src;
+      document.getElementById('zoomModal').classList.add('show');
+    }
+    function blastEmoji(em, msg) {
+      for (let i = 0; i < 16; i++) {
+        const h = document.createElement('span'); h.className = 'click-heart'; h.textContent = em;
+        h.style.left = (15 + Math.random() * 70) + 'vw';
+        h.style.top = (40 + Math.random() * 40) + 'vh';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 900);
+      }
+      if (msg) showPopup('Special Delivery! ' + em, msg);
+    }
+
+    const noteText = `Happy New Year mere sabse pyare, sabse cute se bachaaa, meri jaan, meri Manshi 🥹🫶💗
+
+Naya saal shuru ho raha hai, aur is khoobsurat pal mein mere dil mein jitni bhi bhavnayein hain, aaj main sab tumse keh dena chahta hoon. Sach kahun toh mujhe samajh nahi aata ki main kis tarah se shabdon mein bayan karun ki tum mere liye kitni khaas ho. Tum meri zindagi mein sirf ek insaan nahi ho, tum meri saansein, mera sukh, mera shanti aur meri poori duniya ho. Main sach mein tumhare bina apni zindagi ka ek pal bhi soch nahi sakta yaar. Subah aankh khulne se lekar raat ko sone tak, mere har khayal mein sirf aur sirf tum hi rehti ho.
+
+Tumhe pata hai, jab bhi maine mandir mein jaakar haath jode hain, aankhein band karke bhagwan ke saamne sir jhukaya hai—maine har baar, har jagah, sirf tumko hi tumko maanga hai. Pata nahi kya-kya bola hai maine bhagwan se, kitni mannaten maangi hain, kitni prarthanaein ki hain, aur un sab mein sirf ek hi naam tha—Manshi. Yahan tak ki shadi, saat phere aur poori zindagi saath nibhaane tak, maine apna aaj aur apna kal sirf tumhare saath hi dekha hai. Bhagwan khud gawah hain ki mere mann mein tumhare liye kitna sachha aur pavitra pyar hai.
+
+Tum jab hasti ho na, toh lagta hai jaise meri poori duniya mein ujala ho gaya hai. Tumhari woh ek pyari si muskaan meri saari chinta, saari thakan aur saare dard ko ek second mein gayab kar deti hai. Bhagwan se bas yahi prarthana hai ki woh hasi tumhare chehre se kabhi na jaaye. Par haan, sach bolun toh jab tum kabhi mujhse gussa ho jaati ho ya naraz hoti ho na, toh mujhe sach mein bahut darr lagta hai. Meri jaan nikal jaati hai jab tum chup ho jaati ho. Mujhe is baat ka darr nahi hota ki tum gussa karogi, balki is baat ka darr hota hai ki main apni sabse pyari cheez ko udaas dekh raha hoon, aur main tumhari narazgi bilkul bhi nahi seh sakta.
+
+Maine tumhare alawa aaj tak kisi aur ke baare mein socha tak nahi hai, aur na hi is janam mein kabhi sochunga. Mere liye pyar ka matlab hi tumse shuru hota hai aur tum par hi khatam hota hai. Ab toh bas itna sa sach hai ki tum meri ho, sirf meri. Main tumse kitna pyar karta hoon, yeh shayad tum kabhi poori tarah samajh nahi paogi, kyunki mera pyar kisi ginti ya shabdon ka mohtaj nahi hai—bas itna jaan lo ki main tumse bahut, bahut, bahut zyada pyar karta hoon.
+
+Aur ek baat aaj phir se apne dil mein hamesha ke liye bitha lo—agar kabhi bhi tumhare mann mein yeh dar aaye ki main badal jaunga, ya kisi bhi wajah se kahin door chala jaunga, ya tumhara haath chhod dunga, toh us khayal ko turant nikaal dena. Tum dekhna yaar, samay chahe jaisa bhi aaye, halaat kitne bhi mushkil kyun na ho jaayein, main kabhi kahin nahi jaunga. Main hamesha tumhara haath thaam kar tumhare saath khada rahunga. Har sukh mein, har dukh mein, har saal aur har janam mein—main sirf aur sirf tumhara bankar rahunga.
+
+Naye saal ki dher saari shubhkamnayein mere cute se bachaaa, mera kuchu puchu, meri sab kuch. Bhagwan hum dono ki jodi par apna aashirwad hamesha banaye rakhein. I love you so, so, so much Manshi 🥹🫶💗`;
+
+    let noteOpened = false;
+    function openGiftNote() {
+      if (noteOpened) return; noteOpened = true;
+      document.getElementById('giftWrapper').style.display = 'none';
+      const el = document.getElementById('loveNote'); el.classList.add('open');
+      let i = 0;
+      const t = setInterval(() => {
+        el.textContent += noteText[i++];
+        if (i >= noteText.length) clearInterval(t);
+      }, 22);
+    }
+
+    /* 11. FIREWORKS ENGINE */
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [], fwRunning = false;
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+    function createBurst(x, y) {
+      const colors = ['#ffd700', '#ff69b4', '#ff1493', '#ffffff', '#ffb6c1', '#ffa500'];
+      for (let i = 0; i < 42; i++) {
+        const a = (Math.PI * 2 * i) / 42 + Math.random() * 0.2;
+        const sp = 2 + Math.random() * 4.5;
+        particles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, alpha: 1, color: colors[Math.floor(Math.random()*colors.length)], size: 2 + Math.random()*2.5 });
+      }
+    }
+    function animateFW() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.alpha -= 0.015;
+        if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (fwRunning) requestAnimationFrame(animateFW);
+    }
+    function startFireworks() {
+      if (fwRunning) return; fwRunning = true; animateFW();
+      createBurst(window.innerWidth * 0.3, window.innerHeight * 0.28);
+      createBurst(window.innerWidth * 0.7, window.innerHeight * 0.25);
+      setInterval(() => {
+        createBurst(Math.random() * window.innerWidth * 0.8 + window.innerWidth * 0.1, Math.random() * window.innerHeight * 0.4 + window.innerHeight * 0.1);
+      }, 1350);
+    }
+  </script>
+</body>
+</html>
